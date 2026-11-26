@@ -8,7 +8,7 @@ const SERIAL_BAUD_RATE = 9600;
 const SERVIDOR_PORTA = 3300;
 
 // habilita ou desabilita a inserção de dados no banco de dados
-const HABILITAR_OPERACAO_INSERIR = false;
+const HABILITAR_OPERACAO_INSERIR = true;
 
 // função para comunicação serial
 const serial = async (
@@ -19,7 +19,7 @@ const serial = async (
     // conexão com o banco de dados MySQL
     let poolBancoDados = mysql.createPool(
         {
-            host: 'localhost',
+            host: '10.18.32.143',
             user: 'user_insert',
             password: 'Senha@123',
             database: 'vititech',
@@ -53,8 +53,8 @@ const serial = async (
         const valores = data.split(';');
         const sensorAnalogico = parseInt(valores[0]);
         const sensorSimulado = sensorAnalogico + 12;
-        const umidadeMinima = 30 // a real é 45, está com 30 para fins de simuulação
-        const umidadeMaxima = 80
+        const umidadeMinima = 40 // a real é 40, está com 30 para fins de simuulação
+        const umidadeMaxima = 70
         let porcentagem = sensorAnalogico * 100 / umidadeMinima
         let porcentagemSimulada = sensorSimulado * 100 / umidadeMinima
 
@@ -64,61 +64,55 @@ const serial = async (
 
         // insere os dados no banco de dados (se habilitado)
         if (HABILITAR_OPERACAO_INSERIR) {
-            let descricao = ""
             let nivel = 0
 
             // Alerta sensor 1 (umidade abaixo)
-            if(sensorAnalogico < umidadeMinima){
-                descricao = `A umidade está ${(100 - porcentagem).toFixed(0)}% abaixo do mínimo`
+                if(sensorAnalogico < umidadeMinima){
 
                 //Verificar o nivel do alerta
-                if(porcentagem > 75){ // Se a umidade estiver 25% abaixo do minimo
+                if(porcentagem >= 40 && porcentagem <= 70){ // Se a umidade estiver 20% abaixo do minimo
                     nivel = 1
-                } else if (porcentagem < 50){ // Se a umidade estiver 50% abaixo do minimo
-                    nivel = 2
-                } else { // Se a umidade estiver 75% abaixo do minimo
-                    nivel = 3
-                }
-
-                // Debug para ver o nível de umidade e a porcentagem
-                console.log("nivel: ", nivel, "porcentagem: ", porcentagem)
-
-                // Inserção na tabela alerta
-                await poolBancoDados.execute(
-                'INSERT INTO alerta (medida, descricao, nivel, fk_sensor) VALUES (?, ?, ?, ?)',
-                [sensorAnalogico, descricao, nivel, 1]
-            );
-            }
-            // Alerta sensor 2 (umidade abaixo)
-            if(sensorSimulado < umidadeMinima){
-                descricao = `A umidade está ${(100 - porcentagem).toFixed(2)}% abaixo do mínimo`
-
-                //Verificar o nivel do alerta
-                if(porcentagemSimulada > 75){ // Se a umidade estiver 20% abaixo do minimo
-                    nivel = 1
-                } else if (porcentagemSimulada < 50){
+                } else if (porcentagem < 40 || porcentagem > 70){
                     nivel = 2
                 } else {
                     nivel = 3
                 }
                 // Inserção na tabela alerta
                 await poolBancoDados.execute(
-                'INSERT INTO alerta (medida, descricao, nivel, fk_sensor) VALUES (?, ?, ?, ?)',
-                [sensorAnalogico, descricao, nivel, 2]
+                'INSERT INTO medida (umidade, fk_sensor, nivel_alerta) VALUES (?, ?, ?)',
+                [sensorAnalogico, 1,nivel]
+            );
+            }
+            // Alerta sensor 2 (umidade alta)
+            if(sensorAnalogico > umidadeMaxima){
+
+                //Verificar o nivel do alerta
+                if(porcentagem >= 40 && porcentagem <= 70){ // Se a umidade estiver 20% abaixo do minimo
+                    nivel = 1
+                } else if (porcentagem < 40 || porcentagem > 70){
+                    nivel = 2
+                } else {
+                    nivel = 3
+                }
+                // Inserção na tabela alerta
+                await poolBancoDados.execute(
+                'INSERT INTO medida (umidade, fk_sensor, nivel_alerta) VALUES (?, ?, ?)',
+                [sensorAnalogico, 1, nivel]
             );
             }
 
             // este insert irá inserir os dados na tabela "medida"
             await poolBancoDados.execute(
-                'INSERT INTO medida (umidade, fk_sensor) VALUES (?, ?)',
-                [sensorAnalogico, 1]
+                'INSERT INTO medida (umidade, fk_sensor, nivel_alerta) VALUES (?, ?, ?)',
+                [sensorAnalogico, 2 , nivel]
             );
             console.log("valores inseridos no banco: ", sensorAnalogico);
-            await poolBancoDados.execute(
-                'INSERT INTO medida (umidade, fk_sensor) VALUES (?, ?)',
-                [sensorSimulado, 2]
-            );
-            console.log("valores inseridos no banco com o sensor simulado: ", sensorSimulado);
+
+            // await poolBancoDados.execute(
+            //     'INSERT INTO medida (umidade, fk_sensor, nivel_alerta) VALUES (?, ?, ?)',
+            //     [sensorSimulado, 2, 1]
+            // );
+            // console.log("valores inseridos no banco com o sensor simulado: ", sensorSimulado);
 
         }
 
@@ -133,7 +127,7 @@ const serial = async (
 // função para criar e configurar o servidor web
 const servidor = (
     valoresSensorAnalogico,
-    valoresSensorSimulado
+    // valoresSensorSimulado
 ) => {
     const app = express();
 
@@ -153,26 +147,26 @@ const servidor = (
     app.get('/sensores/analogico', (_, response) => {
         return response.json(valoresSensorAnalogico);
     });
-    app.get('/sensores/simulado', (_, response) => {
-        return response.json(valoresSensorSimulado);
-    });
+    // app.get('/sensores/simulado', (_, response) => {
+    //     return response.json(valoresSensorSimulado);
+    // });
 }
 
 // função principal assíncrona para iniciar a comunicação serial e o servidor web
 (async () => {
     // arrays para armazenar os valores dos sensores
     const valoresSensorAnalogico = [];
-    const valoresSensorSimulado = [];
+    // const valoresSensorSimulado = [];
 
     // inicia a comunicação serial
     await serial(
         valoresSensorAnalogico,
-        valoresSensorSimulado
+        // valoresSensorSimulado
     );
 
     // inicia o servidor web
     servidor(
         valoresSensorAnalogico,
-        valoresSensorSimulado
+        // valoresSensorSimulado
     );
 })();

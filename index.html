@@ -22,7 +22,6 @@
         var sensorAnalogico = new Chart(document.getElementById('sensorAnalogico').getContext('2d'), {
             type: 'line',
             data: {
-                labels: ['08:00', '8:30', '9:00', '9:30', '10:00', '10:30', '11:00', '11:30', '12:00'],
                 datasets: [{
                     label: 'Sensor Uva Cabernet Sauvignon',
                     borderColor: '#63B1BC',
@@ -30,31 +29,21 @@
                 }]
             },
             options: {
-                scales: {
-                    x: {
-                        type: 'category', // Será usado para definir o eixo x baseado apenas nas labels especificadas
-                        title: {
-                            display: true,
-                            text: 'Horário de captura'
-                        }
+                y: {
+                    title: {
+                        display: true,
+                        text: '(%)'
                     },
-                    y: {
-                        title: {
-                            display: true,
-                            text: '(%)'
-                        },
-                        beginAtZero: true,
-                        min: 0,
-                        max: 100
-                    },
+                    beginAtZero: true,
+                    min: 0,
+                    max: 100
                 },
-            }
+            },
         });
 
         var sensorSimulado = new Chart(document.getElementById('sensorSimulado').getContext('2d'), {
             type: 'line',
             data: {
-                labels: ['08:00', '8:30', '9:00', '9:30', '10:00', '10:30', '11:00', '11:30', '12:00'],
                 datasets: [{
                     label: 'Sensor Uva Cabernet Sauvignon malbec',
                     borderColor: '#63B1BC',
@@ -62,23 +51,14 @@
                 }]
             },
             options: {
-                scales: {
-                    x: {
-                        type: 'category', //Será usado para definir o eixo x baseado apenas nas labels especificadas
-                        title: {
-                            display: true,
-                            text: 'Horário de captura'
-                        }
+                y: {
+                    title: {
+                        display: true,
+                        text: '(%)'
                     },
-                    y: {
-                        title: {
-                            display: true,
-                            text: '(%)'
-                        },
-                        beginAtZero: true,
-                        min: 0,
-                        max: 100
-                    }
+                    beginAtZero: true,
+                    min: 0,
+                    max: 100
                 }
             }
         });
