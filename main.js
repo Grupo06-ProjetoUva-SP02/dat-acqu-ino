@@ -19,7 +19,7 @@ const serial = async (
     // conexão com o banco de dados MySQL
     let poolBancoDados = mysql.createPool(
         {
-            host: '10.18.33.38',
+            host: '10.18.32.29',
             user: 'user_insert',
             password: 'Senha@123',
             database: 'vititech',
@@ -79,7 +79,7 @@ arduino.pipe(new serialport.ReadlineParser({ delimiter: '\r\n' })).on('data', as
         if (sensorSimulado > 0) {
             if(sensorSimulado >= 40 && sensorSimulado <= 70) {
                 nivel = 1
-            } else if ((sensorSimulado >= 35 && sensorSimulado < 40) || (sensorSimulado >= 65 && sensorAnalogico < 70)) {
+            } else if ((sensorSimulado >= 35 && sensorSimulado < 40) || (sensorSimulado >= 65 && sensorSimulado < 70)) {
                 nivel = 2
             } else {
                 nivel = 3
