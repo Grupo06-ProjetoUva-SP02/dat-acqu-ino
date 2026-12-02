@@ -66,7 +66,7 @@ arduino.pipe(new serialport.ReadlineParser({ delimiter: '\r\n' })).on('data', as
         let nivel = 1; 
 
         // Alerta sensor 1 (umidade)
-        if (sensorAnalogico > 0) {
+        if (sensorAnalogico >= 0) {
             if(sensorAnalogico >= 40 && sensorAnalogico <= 70) {
                 nivel = 1
             } else if ((sensorAnalogico >= 35 && sensorAnalogico < 40) || (sensorAnalogico >= 65 && sensorAnalogico < 70)) {
@@ -76,7 +76,7 @@ arduino.pipe(new serialport.ReadlineParser({ delimiter: '\r\n' })).on('data', as
             }
         }
         
-        if (sensorSimulado > 0) {
+        if (sensorSimulado > 0 && sensorAnalogico > 6 && sensorAnalogico < 94) {
             if(sensorSimulado >= 40 && sensorSimulado <= 70) {
                 nivel = 1
             } else if ((sensorSimulado >= 35 && sensorSimulado < 40) || (sensorSimulado >= 65 && sensorSimulado < 70)) {
